@@ -23,3 +23,9 @@ def post_data():
 def get_users_page_limit(page,limit):
     response=requests.get(f"{BASE_URL}/users",params={"page":page,"limit":limit})
     return response
+
+def get_protected_data(token):
+    headers={"Authorization":f"Bearer {token}"}
+
+    response=requests.get(f"{BASE_URL}/protected",headers=headers)
+    return response

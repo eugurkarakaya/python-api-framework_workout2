@@ -1,4 +1,6 @@
-from client.client import get_user,post_data,get_users_page_limit
+from telnetlib import AUTHENTICATION
+
+from client.client import get_user,post_data,get_users_page_limit,get_protected_data
 import pytest
 from unittest.mock import MagicMock,Mock,patch
 import requests
@@ -66,13 +68,24 @@ def test_negative_test_case_internal_Service_Error_505():
         mock_get.assert_called_once_with(f"https://jsonplaceholder.typicode.com/users/1")
         assert response.status_code == 505
 
-
 def test_get_user_timeout():
     with patch("client.client.requests.get")as mock_get:
         mock_get.side_effect=requests.exceptions.Timeout
-
         with pytest.raises(requests.exceptions.Timeout):
             get_user(1)
+
+def test_get_user_page_limit_wo_parametrize():
+    with patch("client.client.requests.get")as mock_get:
+        mock_response=Mock()
+        mock_response.status_code=200
+        mock_get.return_value=mock_response
+
+        response=get_users_page_limit(2,10)
+
+        assert response.status_code==200
+
+        mock_get.assert_called_once_with("https://jsonplaceholder.typicode.com/users",params={'page':2,'limit':10})
+
 
 @pytest.mark.parametrize("page,limit",[(1, 5),(2, 10),(3, 20),(5, 100)])
 def test_get_users_page_limit(page,limit):
@@ -84,5 +97,46 @@ def test_get_users_page_limit(page,limit):
         response=get_users_page_limit(page,limit)
 
         assert response.status_code==200
-
         mock_get.assert_called_once_with(f"https://jsonplaceholder.typicode.com/users",params={"page":page,"limit":limit})
+
+
+def test_get_protected_data():
+    with patch("client.client.requests.get")as mock_get:
+        mock_response=Mock()
+        mock_response.status_code=200
+        mock_get.return_value=mock_response
+
+        response=get_protected_data("abc123")
+        assert response.status_code==200
+
+        mock_get.assert_called_once_with(f"https://jsonplaceholder.typicode.com/protected",headers={"Authorization":"Bearer abc123"})
+
+
+
+def test_invalid_token():
+    with patch("client.client.requests.get")as mock_get:
+        mock_response=Mock()
+        mock_response.status_code=401
+        mock_get.return_value=mock_response
+
+        response=get_protected_data("invalid_token")
+
+        assert response.status_code==401
+        mock_get.assert_called_once_with(f"https://jsonplaceholder.typicode.com/protected",headers={"Authorization":"Bearer invalid_token"})
+
+def test_get_protected_data_forbidden():
+    with patch("client.client.requests.get") as mock_get:
+        mock_response = Mock()
+        mock_response.status_code = 403
+        mock_get.return_value = mock_response
+
+        response = get_protected_data("valid_but_no_permission")
+
+        assert response.status_code == 403
+
+        mock_get.assert_called_once_with(
+            "https://jsonplaceholder.typicode.com/protected",
+            headers={
+                "Authorization": "Bearer valid_but_no_permission"
+            }
+        )
