@@ -16,7 +16,7 @@ def test_get_user_notfound():
 def test_post_data():
     response=post_data()
     assert response.status_code == 201
-    assert response.json()["name"]=="Erdem1"
+    assert response.json()["name"]=="Erdem"
     assert response.json()["userid"] ==1
 
     assert "Content-Type" in response.headers

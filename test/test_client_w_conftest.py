@@ -11,7 +11,7 @@ def test_get_user(user_id,expected_id,mocking_get_response):
         response=get_user(user_id)
         assert response.status_code == 200
         assert response.json()["id"] == expected_id
-        assert response.json()["name"] == "Erdem1"
+        assert response.json()["name"] == "Erdem"
 
         mock_get.assert_called_once_with(f"https://jsonplaceholder.typicode.com/users/{user_id}")
 
@@ -22,12 +22,12 @@ def test_post_data(mocking_post_response):
 
         assert response.status_code == 201
         assert response.json()["id"] == 1
-        assert response.json()["name"] == "Erdem1"
+        assert response.json()["name"] == "Erdem"
 
         mock_post.assert_called_once_with(
             "https://jsonplaceholder.typicode.com/users",
             json={"userid":1,
-                  "name":"Erdem"},
+                  "name":"Erdem1"},
 
             headers={"Content-Type": "application/json"}
        )
