@@ -9,7 +9,7 @@ def get_user(user_id):
 def post_data():
     payload={
         "userid":1,
-        "name":"Erdem"
+        "name":"Erdem1"
     }
 
     headers={
