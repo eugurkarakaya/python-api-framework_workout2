@@ -12,6 +12,6 @@ def test_client_2_get_user(user_id,expected_id,mocking_get_response):
         response=get_user(user_id)
         assert response.status_code == 200
         assert response.json()["id"]==expected_id
-        assert response.json()["name"] == "Erdem"  #mock'tan gelecek cevap bu
+        assert response.json()["name"] == "Erdem"  #mock'tan gelecek cevap budur
 
         mock_get.assert_called_once_with(f"https://jsonplaceholder.typicode.com/users/{user_id}")
