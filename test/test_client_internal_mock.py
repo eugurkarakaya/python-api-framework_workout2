@@ -1,5 +1,3 @@
-from telnetlib import AUTHENTICATION
-
 from client.client import get_user,post_data,get_users_page_limit,get_protected_data
 import pytest
 from unittest.mock import MagicMock,Mock,patch
